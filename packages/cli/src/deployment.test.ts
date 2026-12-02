@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { confirm, password, select } from "@clack/prompts";
 import {
   generateBackend,
@@ -253,7 +254,7 @@ describe("native deployment safety and contracts", () => {
     expect(execa).not.toHaveBeenCalled();
   });
   it("runs boundaries and migrations in order and stops when migration fails", async () => {
-    vi.stubEnv("DATABASE_URL", "postgresql://user:private@host/db");
+    vi.stubEnv("DATABASE_URL", "postgresql://database.example.test/db");
     vi.stubEnv("WORKERS_CI_BRANCH", "develop");
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(execa).mockImplementation(((_file: string, args: string[]) =>
@@ -364,10 +365,15 @@ describe("native deployment safety and contracts", () => {
     } catch (e) {
       expect(String(e)).not.toContain("private-provider-value");
     }
-    vi.stubEnv("CLOUDFLARE_API_TOKEN", "secret-value-for-tests");
-    expect(redact("secret-value-for-tests postgresql://user:password@host/db")).not.toMatch(
-      /secret-value|password/,
-    );
+    const testSecret = randomBytes(24).toString("hex");
+    const testDatabaseUrl = new URL("postgresql://database.example.test/db");
+    testDatabaseUrl.username = randomBytes(12).toString("hex");
+    testDatabaseUrl.password = randomBytes(24).toString("hex");
+    vi.stubEnv("CLOUDFLARE_API_TOKEN", testSecret);
+    const redacted = redact(`${testSecret} ${testDatabaseUrl}`);
+    expect(redacted).not.toContain(testSecret);
+    expect(redacted).not.toContain(testDatabaseUrl.username);
+    expect(redacted).not.toContain(testDatabaseUrl.password);
     for (const origin of [
       "http://test.example",
       "https://u:p@test.example",

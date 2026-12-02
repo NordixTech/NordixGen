@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import * as url from "node:url";
@@ -209,7 +209,7 @@ describe.skipIf(process.env.NORDIXGEN_BENCHMARK !== "1")(
             ASSETS: {},
             DATABASE_URL: databaseUrl,
             BETTER_AUTH_URL: "http://localhost:8787",
-            BETTER_AUTH_SECRET: "benchmark-only-secret-with-at-least-32-characters",
+            BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
             AUTH_TRUSTED_ORIGINS: "http://localhost:3000",
           };
           const request = (route: string, cookie = "", body?: unknown, orgId?: string) =>
@@ -234,7 +234,7 @@ describe.skipIf(process.env.NORDIXGEN_BENCHMARK !== "1")(
                 props: {},
               },
             );
-          const password = "Benchmark-Only-12!";
+          const password = randomBytes(32).toString("base64url");
           const registered = await request("/api/auth/sign-up/email", "", {
             name: "Benchmark",
             email: "benchmark@example.test",

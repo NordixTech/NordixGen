@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { serve } from "@hono/node-server";
 import { type BetterAuthPlugin, betterAuth } from "better-auth";
@@ -123,14 +124,14 @@ function fixture() {
     config: unknown,
   ) => BetterAuthPlugin;
   const plugin = factory({
-    connectionString: "postgresql://unused:unused@unused/unused",
+    connectionString: "postgresql://unused.invalid/unused",
     adminRole: "admin",
     defaultRole: "viewer",
     trustedOrigins: ["https://web.example.test"],
   });
   const app = betterAuth({
     baseURL: "https://web.example.test",
-    secret: "isolated-test-secret-only-32-characters",
+    secret: randomBytes(32).toString("hex"),
     trustedOrigins: ["https://web.example.test"],
     plugins: [plugin],
     logger: { disabled: true },

@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { expect as baseExpect, chromium, request } from "@playwright/test";
 import { verifyAccessDialog } from "./access-dialog.mjs";
 const expect = baseExpect.configure({ timeout: 20000 });
-const password = "acceptance-local-password-2026";
 export async function verifyOrganizationApplication(state, directory) {
+  const password = state.testPassword;
   const web = `http://localhost:${state.webPort}`;
   const api = `http://localhost:${state.apiPort}`;
   const browser = await chromium.launch();

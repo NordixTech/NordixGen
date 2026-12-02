@@ -56,7 +56,7 @@ export async function verifyOrganizationIntegration(
   const env = {
     DATABASE_URL: databaseUrl,
     BETTER_AUTH_URL: "http://localhost:8787",
-    BETTER_AUTH_SECRET: "isolated-test-secret-only-32-characters",
+    BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
     AUTH_TRUSTED_ORIGINS: "http://localhost:3000",
   };
   const request = (
@@ -334,3 +334,4 @@ export async function verifyOrganizationIntegration(
   ]);
   expect((await request("/api/invoices", alice.cookie, "GET", undefined, b.id)).status).toBe(403);
 }
+import { randomBytes } from "node:crypto";

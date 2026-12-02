@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect as baseExpect, chromium, request } from "@playwright/test";
@@ -7,7 +8,7 @@ import { verifyTheme } from "./theme.mjs";
 
 import { verifyAccessDialog } from "./access-dialog.mjs";
 const expect = baseExpect.configure({ timeout: 15_000 });
-const password = "acceptance-local-password-2026";
+const password = randomBytes(32).toString("base64url");
 const missing = "00000000-0000-4000-8000-000000000000";
 async function changePlatformRole(page, email, role) {
   const dialog = page.getByRole("dialog", { name: "Change platform roles", exact: true });
@@ -892,20 +893,24 @@ export async function verifyApplication(state, directory, expireAccountant) {
     await authPage.getByRole("tab", { name: "Phone", exact: true }).click();
     await authPage.getByLabel("Your name", { exact: true }).fill("Phone member");
     await authPage.getByLabel("Country and calling code").click();
-    await authPage.getByLabel("Search country or calling code").fill("+51");
-    await authPage.locator(".ng-country-options button").filter({ hasText: "Peru" }).click();
-    await authPage.getByLabel("Phone number", { exact: true }).fill("999111001");
+    await authPage.getByLabel("Search country or calling code").fill("+1");
+    await authPage
+      .locator(".ng-country-options button")
+      .filter({ hasText: "United States" })
+      .first()
+      .click();
+    await authPage.getByLabel("Phone number", { exact: true }).fill("5555550101");
     await authPage.getByRole("button", { name: "Send code", exact: true }).click();
     await expect(
       authPage.getByRole("button", { name: /Request another code in \d+s/ }),
     ).toBeDisabled();
     const prematureSms = await authContext.request.post(`${web}/api/auth/phone-number/send-otp`, {
       headers: { origin: web },
-      data: { phoneNumber: "+51999111001" },
+      data: { phoneNumber: "+15555550101" },
     });
     expect(prematureSms.status()).toBe(429);
     expect(Number(prematureSms.headers()["retry-after"])).toBeGreaterThan(0);
-    const otp = await lastDevValue(/\[DEV AUTH\] SMS OTP for \+51999111001: (\d{6})/g);
+    const otp = await lastDevValue(/\[DEV AUTH\] SMS OTP for \+15555550101: (\d{6})/g);
     await authPage.getByLabel("Verification code", { exact: true }).fill(otp);
     await authPage.getByRole("button", { name: "Verify code", exact: true }).click();
     await expect(authPage).toHaveURL(`${web}/`);
@@ -917,11 +922,15 @@ export async function verifyApplication(state, directory, expireAccountant) {
       authPage.getByRole("heading", { name: "Phone member", exact: true }),
     ).toBeVisible();
     await authPage.getByLabel("Country and calling code").click();
-    await authPage.getByLabel("Search country or calling code").fill("Perú");
-    await authPage.locator(".ng-country-options button").filter({ hasText: "Peru" }).click();
-    await authPage.getByLabel("Phone number", { exact: true }).fill("999111002");
+    await authPage.getByLabel("Search country or calling code").fill("United States");
+    await authPage
+      .locator(".ng-country-options button")
+      .filter({ hasText: "United States" })
+      .first()
+      .click();
+    await authPage.getByLabel("Phone number", { exact: true }).fill("5555550102");
     await authPage.getByRole("button", { name: "Send code", exact: true }).click();
-    const linkedOtp = await lastDevValue(/\[DEV AUTH\] SMS OTP for \+51999111002: (\d{6})/g);
+    const linkedOtp = await lastDevValue(/\[DEV AUTH\] SMS OTP for \+15555550102: (\d{6})/g);
     await authPage.getByLabel("Verification code", { exact: true }).fill(linkedOtp);
     await authPage.getByRole("button", { name: "Verify code", exact: true }).click();
     await expect(

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import * as anthropic from "@ai-sdk/anthropic";
 import * as google from "@ai-sdk/google";
 import * as groq from "@ai-sdk/groq";
@@ -55,7 +55,7 @@ function setup(model?: ai.LanguageModel) {
     DATABASE_URL: "memory",
     BETTER_AUTH_URL: "https://mcp.test",
     MCP_PUBLIC_URL: "https://mcp.test",
-    BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters",
+    BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
   };
   let grants = ["notes:read", "notes:write"];
   const execute = vi.fn(async () => ({
@@ -357,7 +357,7 @@ describe("generated MCP over real HTTP transport and Better Auth", () => {
             Origin: "https://app.test",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ id: "11111111-1111-4111-8111-111111111111", messages }),
+          body: JSON.stringify({ id: randomUUID(), messages }),
         },
         server.env,
         server.context,

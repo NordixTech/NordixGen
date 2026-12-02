@@ -20,7 +20,7 @@ assert.match(state.id, /^[a-f0-9]{16}$/);
 assert.equal(state.databaseName, `nordixgen_acceptance_${state.id}`);
 for (const port of [state.apiPort, state.webPort, state.proxyPort])
   assert.ok(Number.isInteger(port) && port > 1024 && port < 65536);
-const connection = `postgresql://nordixgen_test:acceptance-only@db.localtest.me:5432/${state.databaseName}`;
+const connection = `postgresql://nordixgen_test:${state.databasePassword}@db.localtest.me:5432/${state.databaseName}`;
 // The supported Neon HTTP local proxy topology is selected only in this test adapter.
 // createDrizzleDatabase sets the default local endpoint (4444); forward it to our own random port.
 neonConfig.fetchFunction = (
@@ -95,7 +95,7 @@ if (state.organizations) {
         body: JSON.stringify({
           name: `Acceptance ${role}`,
           email,
-          password: "acceptance-local-password-2026",
+          password: state.testPassword,
           role: "admin",
         }),
       }),

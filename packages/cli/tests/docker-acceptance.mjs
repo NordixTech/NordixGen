@@ -9,6 +9,7 @@ import { command } from "./acceptance/resources.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const id = randomBytes(6).toString("hex");
+const testPassword = randomBytes(32).toString("base64url");
 const layout = process.argv[2] ?? "monorepo";
 assert.ok(["monorepo", "split"].includes(layout));
 const directory = join(root, "tmp", "docker-acceptance", `${layout}-${id}`);
@@ -162,7 +163,7 @@ try {
     data: {
       name: "Local Docker User",
       email: `${id}@docker.example.test`,
-      password: "Docker-acceptance-2026!",
+      password: testPassword,
     },
   });
   assert.equal(signup.status(), 200, await signup.text());

@@ -240,7 +240,7 @@ describe("account limits and SMS cooldown", () => {
   it("shares the same account budget with its linked phone and normalizes unknown email targets", async () => {
     const app = runtime();
     await app.signup();
-    const phone = "+51999999999";
+    const phone = "+15555550101";
     app.data.user[0].phoneNumber = phone;
     app.data.user[0].phoneNumberVerified = true;
     await app.post("/phone-number/send-otp", { phoneNumber: phone });
@@ -281,7 +281,7 @@ describe("account limits and SMS cooldown", () => {
   });
   it("shares SMS destination budgets across IPs, exposes cooldowns, and never calls delivery when blocked", async () => {
     const app = runtime();
-    const body = { phoneNumber: "+51999999999" };
+    const body = { phoneNumber: "+15555550101" };
     for (const ip of ["192.0.2.1", "192.0.2.2"]) {
       const r = await app.post("/phone-number/send-otp", body, ip);
       expect(r.status).toBe(200);
@@ -294,7 +294,7 @@ describe("account limits and SMS cooldown", () => {
     const app = runtime();
     const signup = await app.signup();
     const cookie = signup.headers.get("set-cookie") ?? "";
-    for (const p of ["+51999999991", "+51999999992"])
+    for (const p of ["+15555550101", "+15555550102"])
       expect(
         (await app.post("/phone-number/send-otp", { phoneNumber: p }, "192.0.2.1", cookie)).status,
       ).toBe(200);
@@ -302,7 +302,7 @@ describe("account limits and SMS cooldown", () => {
       (
         await app.post(
           "/phone-number/send-otp",
-          { phoneNumber: "+51999999993" },
+          { phoneNumber: "+15555550103" },
           "192.0.2.2",
           cookie,
         )
@@ -311,7 +311,7 @@ describe("account limits and SMS cooldown", () => {
     expect(app.rules[0]).toHaveLength(2);
     expect(app.send).toHaveBeenCalledTimes(2);
     app.consume.mockRejectedValueOnce(Error("private database detail"));
-    const failure = await app.post("/phone-number/send-otp", { phoneNumber: "+51999999994" });
+    const failure = await app.post("/phone-number/send-otp", { phoneNumber: "+15555550104" });
     expect(failure.status).toBe(503);
     expect(await failure.text()).not.toContain("private database detail");
     expect(app.send).toHaveBeenCalledTimes(2);

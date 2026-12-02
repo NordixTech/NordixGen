@@ -103,7 +103,7 @@ describe("explicit backend placement", () => {
       "https://db.example",
       "aws:us-east-1\nsecret",
       "aws:../secret",
-      "postgres://user:password@host/db",
+      "postgres://database.example.test/db",
       "",
     ]) {
       expect(() => workerPlacement(value)).toThrow("Invalid backend placement");

@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import * as url from "node:url";
@@ -585,7 +586,7 @@ describe
       const env = {
         DATABASE_URL: databaseUrl,
         BETTER_AUTH_URL: "http://localhost:8787",
-        BETTER_AUTH_SECRET: "isolated-test-secret-only-32-characters",
+        BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
         AUTH_TRUSTED_ORIGINS: "http://localhost:3000",
       };
       const authRequest = (route: string, body?: unknown, cookie?: string) =>
@@ -1191,7 +1192,7 @@ describe
         DATABASE_URL: databaseUrl,
         BETTER_AUTH_URL: "https://web.example.test",
         MCP_PUBLIC_URL: "https://mcp.example.test",
-        BETTER_AUTH_SECRET: "isolated-ai-test-secret-only-32-characters",
+        BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
         AUTH_TRUSTED_ORIGINS: "https://web.example.test",
       };
       const ctx = {

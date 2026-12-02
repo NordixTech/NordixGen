@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import * as authApi from "better-auth/api";
@@ -72,7 +73,7 @@ function runtime(
   const domains = options.domains ?? [];
   const auth = betterAuth({
     baseURL: "http://localhost:8787",
-    secret: "authentication-test-secret-32-characters",
+    secret: randomBytes(32).toString("hex"),
     database: memoryAdapter(database),
     emailAndPassword: {
       enabled: options.email ?? true,
@@ -184,7 +185,7 @@ describe("configurable authentication policies", () => {
   });
   it("allows phone-only signup even when email-password sign-in requires verified email, without domain restrictions", async () => {
     const app = runtime({ verifyEmail: true });
-    const phone = "+51999999999";
+    const phone = "+15555550101";
     expect((await app.request("/phone-number/send-otp", { phoneNumber: phone })).status).toBe(200);
     const verified = await app.request("/phone-number/verify", {
       phoneNumber: phone,
@@ -314,7 +315,7 @@ describe("configurable authentication policies", () => {
     };
     const auth = betterAuth({
       baseURL: "http://localhost:8787",
-      secret: "oauth-test-secret-32-characters-long",
+      secret: randomBytes(32).toString("hex"),
       database: memoryAdapter(data),
       emailAndPassword: { enabled: true },
       rateLimit: { enabled: false },
@@ -565,7 +566,7 @@ describe("configurable authentication policies", () => {
     expect(
       (
         await app.request("/sign-in/phone-number", {
-          phoneNumber: "+51999999999",
+          phoneNumber: "+15555550101",
           password: "0123",
         })
       ).status,
@@ -573,7 +574,7 @@ describe("configurable authentication policies", () => {
   });
   it("creates phone-only accounts, rejects wrong/reused OTPs and disables password login", async () => {
     const app = runtime({ email: false });
-    const phone = "+51999999999";
+    const phone = "+15555550101";
     expect((await app.request("/phone-number/send-otp", { phoneNumber: "invalid" })).status).toBe(
       400,
     );
@@ -593,7 +594,7 @@ describe("configurable authentication policies", () => {
     expect(response.headers.get("set-cookie")).toContain("session_token");
     expect(app.database.user).toHaveLength(1);
     expect(app.database.user[0]).toMatchObject({
-      email: "51999999999@phone.invalid",
+      email: "15555550101@phone.invalid",
       phoneNumberVerified: true,
     });
     expect((await app.request("/phone-number/verify", { phoneNumber: phone, code })).status).toBe(
@@ -611,7 +612,7 @@ describe("configurable authentication policies", () => {
   });
   it("blocks phone-only company signup and requires verified company identity to link", async () => {
     const app = runtime({ domains: ["nordix.tech"] });
-    const phone = "+51999999999";
+    const phone = "+15555550101";
     expect(
       (
         await app.request("/sign-up/email", {
@@ -722,7 +723,7 @@ describe("delivery safety", () => {
   }
   it("prints development codes and links and never logs secrets in production", async () => {
     const d = delivery();
-    await d.sendSmsOtp({ NODE_ENV: "development" }, "+51999999999", "012345");
+    await d.sendSmsOtp({ NODE_ENV: "development" }, "+15555550101", "012345");
     await d.sendAuthEmail(
       { NODE_ENV: "test" },
       "a@example.com",
@@ -732,7 +733,7 @@ describe("delivery safety", () => {
     expect(d.log).toHaveBeenCalledTimes(2);
     d.log.mockClear();
     for (const env of [{ NODE_ENV: "production" }, {}]) {
-      await expect(d.sendSmsOtp(env, "+51999999999", "012345")).rejects.toMatchObject({
+      await expect(d.sendSmsOtp(env, "+15555550101", "012345")).rejects.toMatchObject({
         statusCode: 500,
       });
       await expect(
@@ -750,7 +751,7 @@ describe("delivery safety", () => {
       TWILIO_AUTH_TOKEN: "secret",
       TWILIO_FROM_NUMBER: "+15555555555",
     };
-    await d.sendSmsOtp(twilio, "+51999999999", "012345");
+    await d.sendSmsOtp(twilio, "+15555550101", "012345");
     expect(d.fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("api.twilio.com"),
       expect.objectContaining({ method: "POST" }),
@@ -786,7 +787,7 @@ describe("delivery safety", () => {
     );
     expect(d.log).not.toHaveBeenCalled();
     d.fetchMock.mockResolvedValue({ ok: false });
-    await expect(d.sendSmsOtp(twilio, "+51999999999", "012345")).rejects.toMatchObject({
+    await expect(d.sendSmsOtp(twilio, "+15555550101", "012345")).rejects.toMatchObject({
       statusCode: 500,
     });
     d.smtp.mockRejectedValue(Error("sensitive provider response"));

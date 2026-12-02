@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
@@ -250,7 +251,7 @@ describe("fixed-stack CLI preparation and execution", () => {
       const f = await setup(true);
       publication(f);
       await save(f);
-      const secret = "postgresql://reader:private-password@localhost/test token=my-test-token";
+      const secret = `postgresql://reader:${randomBytes(24).toString("hex")}@localhost/test token=${randomBytes(24).toString("hex")}`;
       const runner = vi.fn(async (file: string, args: string[], cwd: string) => {
         if (
           (stage === "scaffold" && args[1]?.startsWith("hono@")) ||

@@ -2,7 +2,9 @@
 
 Generate a TypeScript application from YAML: Hono APIs, Next.js screens, PostgreSQL persistence, authentication and deployment setup.
 
-NordixGen is built by Nordix to make client-project setup consistent. Define the business model and operations once, then continue developing in ordinary application source code.
+NordixGen is an open-source project for the developer community. Individuals and organizations may use, modify, and distribute it for any purpose under the MIT License. The software is provided "as is," without warranty; see [LICENSE](LICENSE) for the full terms and disclaimer of liability.
+
+Define the business model and operations once, then continue developing in ordinary application source code.
 
 ## Get started
 

@@ -226,7 +226,7 @@ function generatedApplication(
           ? {}
           : { body: rawBody ? String(body) : JSON.stringify(body) }),
       },
-      { DATABASE_URL: "postgresql://unused:test@localhost/test" },
+      { DATABASE_URL: "postgresql://localhost/test" },
       {
         waitUntil: () => {},
         passThroughOnException: () => {},
