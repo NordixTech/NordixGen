@@ -380,10 +380,14 @@ export function generateBetterAuthFiles(context: BackendRenderContext): readonly
     {
       path: posix.join(infrastructure, "auth/schema.config.ts"),
       content: [
-        "// Schema discovery only: no credentials, requests or database connections are used.",
+        "// Schema discovery uses an unreachable synthetic database URL and never connects.",
+        'import {randomBytes} from "node:crypto";',
         'import {createAuth} from "./auth.js";',
+        'const schemaDatabaseUrl=new URL("postgresql://schema.invalid/schema");',
+        'schemaDatabaseUrl.username=randomBytes(12).toString("hex");',
+        'schemaDatabaseUrl.password=randomBytes(24).toString("hex");',
         "export const auth=createAuth({",
-        ' DATABASE_URL:"postgresql://schema:schema@schema.invalid/schema",',
+        " DATABASE_URL:schemaDatabaseUrl.toString(),",
         ' BETTER_AUTH_URL:"https://schema.invalid",',
         ...(context.domainModel.backend.ai?.mcp.enabled
           ? [' MCP_PUBLIC_URL:"https://mcp.schema.invalid",']

@@ -497,7 +497,7 @@ describe("generated MCP over real HTTP transport and Better Auth", () => {
             Origin: "https://app.test",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ id: "11111111-1111-4111-8111-111111111111", messages }),
+          body: JSON.stringify({ id: randomUUID(), messages }),
         },
         server.env,
         server.context,
