@@ -21,7 +21,7 @@ export function generateDrizzleFiles(context: BackendRenderContext) {
     content: [
       'import { defineConfig } from "drizzle-kit";',
       "",
-      `const databaseUrl = process.env.${persistence.connectionStringEnvironmentVariable} ?? "postgresql://localhost:5432/placeholder";`,
+      `const databaseUrl = process.env.${persistence.connectionStringEnvironmentVariable} ?? "postgresql://placeholder:placeholder@localhost:5432/placeholder";`,
       "",
       "export default defineConfig({",
       '  dialect: "postgresql",',

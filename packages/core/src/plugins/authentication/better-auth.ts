@@ -383,7 +383,7 @@ export function generateBetterAuthFiles(context: BackendRenderContext): readonly
         "// Schema discovery only: no credentials, requests or database connections are used.",
         'import {createAuth} from "./auth.js";',
         "export const auth=createAuth({",
-        ' DATABASE_URL:"postgresql://schema.invalid/schema",',
+        ' DATABASE_URL:"postgresql://schema:schema@schema.invalid/schema",',
         ' BETTER_AUTH_URL:"https://schema.invalid",',
         ...(context.domainModel.backend.ai?.mcp.enabled
           ? [' MCP_PUBLIC_URL:"https://mcp.schema.invalid",']
